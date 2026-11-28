@@ -60,7 +60,7 @@
       '<button type="button" class="btn" id="rnd">🎲 ' + esc(u.randomName) + "</button></div>" +
       '<p class="nickbig" id="nickbig"></p><p class="note">' + esc(u.nickNote) + "</p>" +
       "<h2>" + esc(u.pickAvatar) + '</h2><div class="avs">' + avs + "</div>" +
-      '<h2>' + esc(u.password) + '</h2><input type="password" id="pw" autocomplete="new-password" minlength="6" maxlength="72"><p class="note">' + esc(u.passwordHint) + "</p>" +
+      '<h2>' + esc(u.password) + '</h2><input type="password" id="pw" aria-label="' + esc(u.password) + '" autocomplete="new-password" minlength="6" maxlength="72"><p class="note">' + esc(u.passwordHint) + "</p>" +
       '<div class="consent"><h2>' + esc(u.consentTitle) + "</h2><p>" + esc(u.consentText) + '</p>' +
       '<div class="radios"><label><input type="radio" name="by" value="parent"' + (by === "parent" ? " checked" : "") + "> " + esc(u.consentParent) + "</label>" +
       '<label><input type="radio" name="by" value="teacher"' + (by === "teacher" ? " checked" : "") + "> " + esc(u.consentTeacher) + "</label></div>" +
@@ -126,6 +126,13 @@
       Acct.deleteMe(p).then(function () { guestView(); document.getElementById("panel").insertAdjacentHTML("beforebegin", '<p class="note good">' + esc(u.deleted) + "</p>"); },
         function (e) { document.getElementById("err").textContent = errText(e); });
     });
+    function qline(x, b) {
+      var n = x.quiz ? Object.keys(x.quiz).length : 0; if (!n) return "";
+      var r = b.recap && b.recap[lang]; if (!r) return "";
+      var total = r.fill.items.length + r.sort.length + r.tf.length + r.think.length, ok = 0;
+      Object.keys(x.quiz).forEach(function (k) { if (x.quiz[k] && x.quiz[k].ok) ok++; });
+      return " · " + ok + "/" + total + " " + esc(u.qRight);
+    }
     Acct.progress().then(function (rows) {
       var host = document.getElementById("reading"); if (!host) return;
       rows = (rows || []).filter(function (x) { return x.opens > 0 || x.perfect; });
@@ -133,7 +140,7 @@
       host.innerHTML = rows.map(function (x) {
         var b = BOOKS.filter(function (k) { return k.slug === x.slug; })[0]; if (!b) return "";
         var title = (b.cardTitle && b.cardTitle[lang]) || b.slug;
-        return '<a class="rrow" href="book.html?b=' + esc(x.slug) + "&lang=" + lang + '"><b>' + esc(title) + "</b><span>" + esc(x.opens) + " " + esc(u.opened) + " · " + esc(x.reads) + " " + esc(u.readEnd) + (x.perfect ? " · ✓ " + esc(u.perfect) : "") + "</span></a>";
+        return '<a class="rrow" href="book.html?b=' + esc(x.slug) + "&lang=" + lang + '"><b>' + esc(title) + "</b><span>" + esc(x.opens) + " " + esc(u.opened) + " · " + esc(x.reads) + " " + esc(u.readEnd) + (x.perfect ? " · ✓ " + esc(u.perfect) : "") + qline(x, b) + "</span></a>";
       }).join("");
     });
   }

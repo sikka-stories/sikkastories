@@ -61,11 +61,18 @@
     if (!Acct.enabled || !Acct.hasStored()) return;
     Acct.init().then(function () { Acct.log(ev, slug, data); });
   }
+  /* Saved answers: kept on this device for everyone, and on the account for logged-in readers. */
+  var QKEY = "ss-quiz-" + slug, restoring = false;
+  function readLocal() { try { var m = JSON.parse(localStorage.getItem(QKEY) || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; } }
+  function writeLocal(m) { try { localStorage.setItem(QKEY, JSON.stringify(m)); } catch (e) {} }
+  function saveLocal(sec, i, value, good) { var m = readLocal(); m[sec + ":" + i] = { v: value, ok: good ? 1 : 0 }; writeLocal(m); }
   function trackAnswer(sec, row, value, good) {
     var rows = row.parentNode.querySelectorAll("[data-row]");
     var i = Array.prototype.indexOf.call(rows, row);
     var prev = row._prev === undefined ? null : row._prev;
     row._prev = value;
+    if (restoring) return;
+    saveLocal(sec, i, value, good);
     track("answer", { s: sec, i: i, v: value, prev: prev, ok: good ? 1 : 0 });
   }
 
@@ -92,7 +99,7 @@
   }
 
   function art(n) {
-    var a = document.createElement("section");
+    var a = document.createElement("div");
     a.className = "pg art";
     a.style.background = SKY[n];
     a.setAttribute("role", "img");
@@ -169,7 +176,9 @@
       s.className = "spread";
       var tp = document.createElement("section");
       tp.className = "pg text";
-      tp.innerHTML = trail(i) + "<p>" + esc(tpl(text)) + '</p><span class="pn">' + (2 + i * 2) + "</span>";
+      var full = tpl(text), lm = full.match(/\s(Beyond money:|पैसों से आगे:|पैशांच्या पलीकडे:)\s/), body = full, life = "";
+      if (lm) { body = full.slice(0, lm.index); life = full.slice(lm.index + 1); }
+      tp.innerHTML = trail(i) + "<p>" + esc(body) + "</p>" + (life ? '<p class="life">' + esc(life) + "</p>" : "") + '<span class="pn">' + (2 + i * 2) + "</span>";
       var lb = listenBtn(tpl(text));
       if (lb) tp.appendChild(lb);
       var ap = art(i + 1);
@@ -199,7 +208,7 @@
       var row = mk("div", "crow", '<div class="clabel">' + labelHtml + '</div><div class="copts"></div><span class="mark" aria-live="polite"></span>');
       row.setAttribute("data-row", "1");
       opts.forEach(function (o) {
-        var bt = mk("button", "opt"); bt.type = "button"; bt.textContent = o.t;
+        var bt = mk("button", "opt"); bt.type = "button"; bt.textContent = o.t; bt.setAttribute("data-k", String(o.k));
         bt.addEventListener("click", function () {
           var good = o.k === ans;
           row.querySelectorAll(".opt").forEach(function (x) { x.classList.remove("ok", "bad"); });
@@ -297,11 +306,55 @@
       var rows = root.querySelectorAll("[data-row]");
       var all = rows.length > 0;
       rows.forEach(function (r) { if (r.getAttribute("data-state") !== "1") all = false; });
-      if (all) { App.addStamp(book.slug); track("quiz_perfect", null, true); stampMsg.innerHTML = '<span class="stamp" aria-hidden="true">&#9733;</span> ' + esc(t.stampEarned); stampMsg.classList.add("show"); redrawFinish(); }
+      if (all) { App.addStamp(book.slug); if (!restoring) track("quiz_perfect", null, true); stampMsg.innerHTML = '<span class="stamp" aria-hidden="true">&#9733;</span> ' + esc(t.stampEarned); stampMsg.classList.add("show"); redrawFinish(); }
       else { stampMsg.classList.remove("show"); stampMsg.textContent = ""; }
     }
-    root.addEventListener("click", function () { setTimeout(checkStamp, 0); });
-    root.addEventListener("change", function () { setTimeout(checkStamp, 0); });
+    var qsum = mk("p", "qsum no-print"); qsum.setAttribute("role", "status"); qsum.hidden = true;
+    intro.appendChild(qsum);
+    function updateSummary() {
+      var rows = root.querySelectorAll("[data-row]"), done = 0, right = 0;
+      rows.forEach(function (x) { var st = x.getAttribute("data-state"); if (st !== null) done++; if (st === "1") right++; });
+      if (!done) { qsum.hidden = true; return; }
+      var where = Acct.enabled && Acct.user ? u.qAcc : (Acct.enabled ? u.qDev : "");
+      qsum.textContent = u.qsum.replace("{n}", right).replace("{m}", rows.length) + (where ? " " + where : "");
+      qsum.hidden = false;
+    }
+    root.addEventListener("click", function () { setTimeout(checkStamp, 0); setTimeout(updateSummary, 0); });
+    root.addEventListener("change", function () { setTimeout(checkStamp, 0); setTimeout(updateSummary, 0); });
+    function applySaved(map) {
+      restoring = true;
+      try {
+        Object.keys(map || {}).forEach(function (key) {
+          var m = key.split(":"), sec = root.querySelector('[data-sec="' + m[0] + '"]'); if (!sec) return;
+          var row = sec.querySelectorAll("[data-row]")[+m[1]]; if (!row || row.getAttribute("data-state") !== null) return;
+          var v = map[key] && map[key].v; if (v === undefined || v === null) return; v = String(v);
+          var bt = null;
+          row.querySelectorAll(".opt").forEach(function (x) { if (x.getAttribute("data-k") === v) bt = x; });
+          if (bt) { bt.click(); row._prev = v; return; }
+          var sel = row.querySelector("select"), has = false;
+          if (sel) {
+            for (var q = 0; q < sel.options.length; q++) if (sel.options[q].value === v) has = true;
+            if (has) { sel.value = v; sel.dispatchEvent(new Event("change", { bubbles: true })); row._prev = v; }
+          }
+        });
+      } finally { setTimeout(function () { restoring = false; updateSummary(); }, 80); }
+    }
+    applySaved(readLocal());
+    if (Acct.enabled && Acct.hasStored()) {
+      Acct.init().then(function () {
+        if (!Acct.user) return;
+        updateSummary();
+        return Acct.progress().then(function (rows) {
+          var me = (rows || []).filter(function (x) { return x.slug === slug; })[0];
+          if (!me) return;
+          if (me.perfect) sent.quiz_perfect = 1;
+          applySaved(me.quiz);
+          var loc = readLocal(), q = me.quiz || {};
+          Object.keys(q).forEach(function (k) { if (!loc[k]) loc[k] = q[k]; });
+          writeLocal(loc);
+        });
+      });
+    }
     root.appendChild(stampMsg);
     var live = BOOKS.filter(function (b) { return b.status === "live"; });
     var idx = live.indexOf(book), next = live.length > 1 ? live[(idx + 1) % live.length] : null;

@@ -59,7 +59,7 @@
     document.getElementById("alo").addEventListener("click", function () { Acct.logOut().then(function () { loginView(); }); });
     document.getElementById("aflag").addEventListener("click", flagged);
     document.getElementById("acsv").addEventListener("click", function () {
-      function cell(v) { var s = String(v == null ? "" : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+      function cell(v) { var s = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
       var head = ["nickname", "created", "last_seen", "consent_by", "days_active", "books_opened", "books_read_to_end", "questions_answered", "quizzes_started", "perfect_quizzes", "answer_changes", "game_plays", "best_game_score", "tokens", "crowns", "banned"];
       var lines = [head.join(",")].concat(students.map(function (s) { return [s.username, s.created_at, s.last_seen, s.consent_by, s.days_active, s.books_opened, s.books_read, s.answers, s.quizzes_started, s.perfect, s.answer_changes, s.plays, s.best_score, s.tokens_earned, s.crowns, s.banned].map(cell).join(","); }));
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" })); a.download = "sikka-students.csv"; a.click();
@@ -77,7 +77,7 @@
         "<p>Joined " + esc(fmt(a.created_at)) + " · last seen " + esc(fmt(a.last_seen)) + " · consent given by " + esc(a.consent_by) + " on " + esc(fmt(a.consent_at)) + " · tokens " + esc(a.tokens_earned) + " · crowns " + esc(a.crowns) + "</p>" +
         '<p class="actions"><input type="text" id="np" placeholder="New password (6+)" autocomplete="off"> <button type="button" class="btn" id="rp">Reset password</button> <button type="button" class="btn" id="bn">' + (a.banned ? "Unban" : "Ban") + '</button> ' +
         '<input type="text" id="dn" placeholder="Type nickname to delete" autocomplete="off"> <button type="button" class="btn" id="dl">Delete account</button></p><p class="formerr" id="amsg" role="status"></p>' +
-        "<h3>Books</h3>" + table(["Book", "Opened", "Read to end", "Answers", "Answer changes", "Quiz perfect", "First", "Last"], r.books.map(function (b) { return [title(b.slug), b.opens, b.reads, b.answers, b.answer_changes, b.perfect ? "yes" : "no", fmt(b.first_at), fmt(b.last_at)]; })) +
+        "<h3>Books</h3>" + table(["Book", "Opened", "Read to end", "Answers", "Answer changes", "Quiz right", "Quiz perfect", "First", "Last"], r.books.map(function (b) { return [title(b.slug), b.opens, b.reads, b.answers, b.answer_changes, b.quiz_n ? b.quiz_ok + " of " + b.quiz_n + " answered" : "-", b.perfect ? "yes" : "no", fmt(b.first_at), fmt(b.last_at)]; })) +
         "<h3>Game scores</h3>" + table(["Game", "Score", "When", "Flag", ""], r.scores.map(function (s) { return [s.game, s.score, fmt(s.at), s.void ? "voided" : s.flagged ? "flagged" : "", s.void ? "" : '<button type="button" class="btn small" data-void="' + esc(s.id) + '">Void</button>']; }), [4]) +
         "<h3>Latest activity (100)</h3>" + table(["When", "Event", "Book", "Detail"], r.events.map(function (e) { return [fmt(e.at), e.event, e.slug || "", e.data ? JSON.stringify(e.data) : ""]; })) + "</section>";
       if (!quiet) box.scrollIntoView({ behavior: "smooth" });

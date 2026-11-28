@@ -9,7 +9,7 @@
   document.getElementById("cback").textContent = "← " + u.certBack;
   document.getElementById("cback").href = "index.html?lang=" + lang;
   if (n < 5) {
-    host.innerHTML = "<p>" + esc(u.certNone) + "</p>";
+    host.innerHTML = "<h1>" + esc(u.certTitle) + "</h1><p>" + esc(u.certNone) + "</p>";
     document.getElementById("cprint").hidden = true;
     return;
   }

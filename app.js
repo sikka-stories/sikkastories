@@ -4,10 +4,10 @@
 
   function getLang() {
     var p = new URLSearchParams(location.search).get("lang");
-    if (p && window.UI[p]) return p;
+    if (p && Object.prototype.hasOwnProperty.call(window.UI, p)) return p;
     try {
       var s = localStorage.getItem("pp-lang");
-      if (s && window.UI[s]) return s;
+      if (s && Object.prototype.hasOwnProperty.call(window.UI, s)) return s;
     } catch (e) {}
     return "en";
   }
@@ -82,10 +82,10 @@
     s.textContent =
       ".topright{display:flex;flex-direction:column;align-items:flex-end;gap:6px}" +
       ".tr1{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}" +
-      ".topby{font-size:15px;font-weight:600;color:#6b7080;text-decoration:none;border-bottom:2px dotted #6b7080}" +
+      ".topby{font-size:15px;font-weight:600;color:#5a6070;text-decoration:none;border-bottom:2px dotted #5a6070}" +
       "#byline{border-bottom:0}" +
       ".topby:hover,.topby:focus-visible{color:#2b2d42;border-bottom-color:#2b2d42}" +
-      ".views,.reach{display:inline-flex;align-items:center;gap:6px;color:#8d99ae;font-size:15px;font-weight:600}" +
+      ".views,.reach{display:inline-flex;align-items:center;gap:6px;color:#5a6070;font-size:15px;font-weight:600}" +
       ".views[hidden]{display:none}.views b{font-weight:700}" +
       "@media (max-width:560px){.topright{align-items:flex-start}.tr1{justify-content:flex-start}.reach{flex-basis:100%}}" +
       "@media print{.tr1{display:none!important}}";
@@ -130,8 +130,10 @@
     }).join("");
     document.getElementById("top").innerHTML =
       '<div class="wrap"><a class="brand" href="index.html?lang=' + lang + '">' + esc(window.SITE.name[lang]) +
-      '</a><div class="topright"><div class="tr1">' + reachHtml(lang) + viewsHtml(lang) + (sget("by", lang) ? '<a class="topby" href="about.html?lang=' + lang + '">' + esc(sget("by", lang)) + "</a>" : "") + '</div><div class="langs"><span>' + esc(t.lang) + "</span>" + btns + "</div></div></div>" + navHtml(lang);
+      '</a><div class="topright"><div class="tr1">' + reachHtml(lang) + viewsHtml(lang) + (sget("by", lang) ? '<a class="topby" href="about.html?lang=' + lang + '">' + esc(sget("by", lang)) + "</a>" : "") + '<button type="button" class="introbtn" id="introbtn" aria-label="' + esc(t.introAria) + '">' + esc(t.introBtn) + "</button>" + '</div><div class="langs"><span>' + esc(t.lang) + "</span>" + btns + "</div></div></div>" + navHtml(lang);
     wireChip(lang);
+    var ib = document.getElementById("introbtn");
+    if (ib) ib.addEventListener("click", function () { openIntro(lang); });
     showViews();
     document.querySelectorAll(".langs button").forEach(function (b) {
       b.addEventListener("click", function () { setLang(b.getAttribute("data-l")); });
@@ -252,6 +254,39 @@
     input.focus();
   }
 
+  /* The introduction video: opens only on tap and loads nothing until then. */
+  function openIntro(lang) {
+    var t = window.UI[lang];
+    var before = document.activeElement;
+    var ov = document.createElement("div");
+    ov.className = "overlay";
+    ov.innerHTML = '<div class="modal introm" role="dialog" aria-modal="true" aria-labelledby="iv-t"><button type="button" class="x" aria-label="' + esc(t.close) + '">\u00D7</button><h2 id="iv-t">' + esc(t.introTitle) + '</h2><div class="ivbox"><video controls playsinline preload="metadata" poster="intro-poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div><p class="fine ivnote">' + esc(t.introData) + '</p></div>';
+    document.body.appendChild(ov);
+    document.body.classList.add("noscroll");
+    var v = ov.querySelector("video"), note = ov.querySelector(".ivnote");
+    v.addEventListener("error", function () { note.textContent = t.introFail; note.className = "fine ivnote ivfail"; }, true);
+    function close() {
+      document.removeEventListener("keydown", onKey);
+      document.body.classList.remove("noscroll");
+      try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {}
+      ov.remove();
+      if (before && before.focus) before.focus();
+    }
+    function onKey(e) {
+      if (e.key === "Escape") { close(); return; }
+      if (e.key === "Tab") {
+        var f = ov.querySelectorAll("button, video"); if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    ov.querySelector(".x").addEventListener("click", close);
+    ov.querySelector(".x").focus();
+  }
+
   /* The little "Your hero: Aarav, change" button. */
   function heroChip(host, lang, onChange) {
     var t = window.UI[lang], h = readHero(lang);
@@ -266,5 +301,5 @@
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
 
-  window.App = { readTime: readTime, getStamps: getStamps, addStamp: addStamp, getLang: getLang, chrome: chrome, esc: esc, readHero: readHero, tpl: tpl, heroForm: heroForm, heroChip: heroChip, openHeroModal: openHeroModal };
+  window.App = { readTime: readTime, getStamps: getStamps, addStamp: addStamp, getLang: getLang, chrome: chrome, esc: esc, readHero: readHero, tpl: tpl, heroForm: heroForm, heroChip: heroChip, openHeroModal: openHeroModal, openIntro: openIntro };
 })();

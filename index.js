@@ -26,6 +26,7 @@
   }).join("");
 
   $("peek-t").textContent = u.peekT;
+  (function () { var pr = document.querySelector(".peekrow"); if (pr) { pr.setAttribute("tabindex", "0"); } })();
   document.querySelectorAll(".peek img").forEach(function (im, k) { im.alt = u["peekA" + (k + 1)]; });
   [u.peek1, u.peek2, u.peek3].forEach(function (c, i) { $("peekc" + (i + 1)).textContent = c; });
   var hero = App.readHero(lang);
