@@ -16,6 +16,9 @@
   var fp = document.createElement("p");
   fp.innerHTML = '<a class="btn" href="flyer.html?lang=' + lang + '">' + App.esc(UI2[lang].flyerLink) + "</a>";
   document.getElementById("about").appendChild(fp);
+  var sg = document.createElement("div"); sg.className = "aboutsig"; sg.innerHTML = App.sigHtml(lang, true);
+  var fs = document.querySelector("#foot .sigwrap"); if (fs) fs.remove(); /* one signature per page: the larger one here replaces the footer copy */
+  document.getElementById("about").appendChild(sg);
   document.getElementById("back").textContent = "← " + t.back;
   document.getElementById("back").href = "index.html?lang=" + lang;
 })();

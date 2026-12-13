@@ -142,7 +142,7 @@
     var links = '<a href="about.html?lang=' + lang + '">' + esc(t.aboutLink) + "</a>";
     var fb = window.SITE.feedback; fb = (fb && typeof fb === "object" ? (fb[lang] || fb.en) : fb) || "";
     if (/^https?:\/\//.test(fb)) links += ' · <a href="' + esc(fb) + '" target="_blank" rel="noopener">' + esc(t.feedbackLink) + "</a>";
-    document.getElementById("foot").innerHTML = '<div class="wrap">' + esc(t.disclaimer) + "<br>" + links + (credit ? "<br>" + esc(credit) : "") + "</div>";
+    document.getElementById("foot").innerHTML = '<div class="wrap">' + esc(t.disclaimer) + "<br>" + links + (credit ? "<br>" + esc(credit) : "") + sigHtml(lang) + "</div>";
     if (!document.getElementById("skiplink")) {
       var sk = document.createElement("a");
       sk.id = "skiplink"; sk.className = "skip"; sk.href = "#main"; sk.textContent = t.skip;
@@ -255,6 +255,10 @@
   }
 
   /* The introduction video: opens only on tap and loads nothing until then. */
+  /* The maker's signature (Shreyas Shinde). Drawn from signature.png as a mask, so it takes the page's ink colour. Never box, shadow, stretch or redraw it. */
+  var SIGLABEL = { en: "Signature of Shreyas Shinde", hi: "श्रेयस शिंदे के हस्ताक्षर", mr: "श्रेयस शिंदे यांची स्वाक्षरी" };
+  function sigHtml(lang, big) { return '<div class="sigwrap"><span class="sig' + (big ? " sigbig" : "") + '" role="img" aria-label="' + esc(SIGLABEL[lang] || SIGLABEL.en) + '"></span></div>'; }
+
   function openIntro(lang) {
     var t = window.UI[lang];
     var before = document.activeElement;
@@ -301,5 +305,5 @@
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
 
-  window.App = { readTime: readTime, getStamps: getStamps, addStamp: addStamp, getLang: getLang, chrome: chrome, esc: esc, readHero: readHero, tpl: tpl, heroForm: heroForm, heroChip: heroChip, openHeroModal: openHeroModal, openIntro: openIntro };
+  window.App = { readTime: readTime, getStamps: getStamps, addStamp: addStamp, getLang: getLang, chrome: chrome, esc: esc, readHero: readHero, tpl: tpl, heroForm: heroForm, heroChip: heroChip, openHeroModal: openHeroModal, openIntro: openIntro, sigHtml: sigHtml };
 })();

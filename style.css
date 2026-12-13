@@ -621,3 +621,12 @@ h3.grp:first-child { margin-top: 0; }
   .modal.introm { padding: 14px 12px 12px; }
 }
 @media print { .introbtn { display: none; } }
+
+/* Signature of the maker. Colour comes from the page theme via the mask; no box, shadow or glow. */
+.sigwrap { margin: 16px 0 0; }
+.sig { display: block; width: 180px; max-width: 100%; aspect-ratio: 720 / 252; background-color: var(--ink);
+  -webkit-mask: url(signature.png) no-repeat center / 100% 100%; mask: url(signature.png) no-repeat center / 100% 100%; }
+.sig.sigbig { width: 260px; }
+.aboutsig { margin: 26px 0 8px; }
+.aboutsig .sigwrap { margin: 0; }
+@media print { .sigwrap { display: none; } }
