@@ -34,7 +34,7 @@ window.UI2 = {
     playAgain: "Play again", back: "Back to games", nextQ: "Next",
     board: "Leaderboard", thisWeek: "This week", allTime: "All time", overall: "All games",
     resets: "New week starts in {d}d {h}h (Monday)", you: "You", noScores: "No scores yet. Be the first!",
-    hall: "Last weeks' winners", noHall: "Winners will appear here after the first week ends.",
+    hall: "Past winners", noHall: "Winners will appear here after the first week ends.",
     prizes: "Every Monday the top 3 of each competition win tokens: 1st 50, 2nd 30, 3rd 20, and the 1st place gets a crown.",
     boardOff: "Online leaderboards are not switched on yet.",
     dailyDone: "You already played today's quiz. Come back tomorrow!",
@@ -93,7 +93,7 @@ window.UI2 = {
     playAgain: "फिर खेलो", back: "खेलों पर वापस", nextQ: "आगे",
     board: "लीडरबोर्ड", thisWeek: "इस हफ़्ते", allTime: "अब तक", overall: "सभी खेल",
     resets: "नया हफ़्ता {d} दिन {h} घंटे में शुरू होगा (सोमवार)", you: "तुम", noScores: "अभी कोई स्कोर नहीं। पहले तुम बनो!",
-    hall: "पिछले हफ़्तों के विजेता", noHall: "पहला हफ़्ता ख़त्म होने के बाद विजेता यहाँ दिखेंगे।",
+    hall: "पिछले विजेता", noHall: "पहला हफ़्ता ख़त्म होने के बाद विजेता यहाँ दिखेंगे।",
     prizes: "हर सोमवार हर प्रतियोगिता के पहले 3 को टोकन मिलते हैं: पहले को 50, दूसरे को 30, तीसरे को 20, और पहले स्थान वाले को ताज।",
     boardOff: "ऑनलाइन लीडरबोर्ड अभी चालू नहीं है।",
     dailyDone: "तुम आज का क्विज़ खेल चुके हो। कल फिर आना!",
@@ -152,7 +152,7 @@ window.UI2 = {
     playAgain: "पुन्हा खेळ", back: "खेळांकडे परत", nextQ: "पुढे",
     board: "लीडरबोर्ड", thisWeek: "या आठवड्यात", allTime: "आतापर्यंत", overall: "सर्व खेळ",
     resets: "नवा आठवडा {d} दिवस {h} तासांत सुरू होईल (सोमवार)", you: "तू", noScores: "अजून गुण नाहीत. पहिला तू हो!",
-    hall: "मागील आठवड्यांचे विजेते", noHall: "पहिला आठवडा संपल्यावर विजेते इथे दिसतील.",
+    hall: "मागील विजेते", noHall: "पहिला आठवडा संपल्यावर विजेते इथे दिसतील.",
     prizes: "दर सोमवारी प्रत्येक स्पर्धेतील पहिल्या 3 जणांना टोकन मिळतात: पहिल्याला 50, दुसऱ्याला 30, तिसऱ्याला 20, आणि पहिल्या क्रमांकाला मुकुट.",
     boardOff: "ऑनलाइन लीडरबोर्ड अजून सुरू केलेला नाही.",
     dailyDone: "तू आजचा क्विझ खेळला आहेस. उद्या पुन्हा ये!",
@@ -240,3 +240,114 @@ Object.assign(window.UI2.mr, {
   adjN: ["शूर", "हुशार", "आनंदी", "चपळ", "शांत", "धाडसी", "ज्ञानी", "भाग्यवान", "दयाळू", "चतुर", "हसरा", "बलवान", "सौम्य", "तेजस्वी", "वेगवान", "स्वाभिमानी"],
   nounN: ["वाघ", "पांडा", "गरुड", "डॉल्फिन", "ससाणा", "सिंह", "पाणमांजर", "कोआला", "गेंडा", "मोर", "पोपट", "ससा", "कासव", "माकड", "झेब्रा", "हत्ती"]
 });
+
+/* ---------------------------------------------------------------------------
+   New strings: Book of the week, Play and win challenge, Teacher corner, class print,
+   class certificates, progress, install button and the book menu.
+   Every Hindi and Marathi line below is marked // CHECK so a native reader can review it.
+   Also to check: the hall heading "Past winners" above (hi: पिछले विजेता, mr: मागील विजेते).
+   --------------------------------------------------------------------------- */
+(function () {
+  var N = {
+    en: {
+      navTeachers: "For teachers",
+      botwT: "Book of the week", botwRead: "Read now", botwChal: "This week's challenge", dateTo: " to ", comingNext: "Coming next",
+      playStripT: "Play and win this week", playNow: "Play now",
+      chalT: "This week's challenge", chalLinked: "Linked to this week's book", noScoresWeek: "No scores yet this week. Be the first!",
+      viewsN: "{n} visits",
+      aboutViews: "Each visit adds one to an anonymous total that is shown at the top of the page. Only the number is stored, nothing about the visitor.",
+      stampZero: "Get every quiz answer right to earn your first stamp", dayOf: "Day {n} of 30", welcome: "Welcome back, {name}",
+      finCert: "Print my certificate",
+      installBtn: "Save Sikka Stories to your phone", installIos: "On iPhone: tap the Share button, then tap Add to Home Screen.",
+      installNote: "Books you have opened keep working without mobile data",
+      saveMenu: "Save, print, share", pdfAs: "Save as PDF in {l}", blankN: "Blank {n}",
+      tTitle: "For teachers",
+      tIntro: "Sikka Stories is free and needs no sign-up. Every book prints as 12 A5 pages, and page 12 has the answer key.",
+      tPlanT: "30 day class plan", tPlanSub: "One book a day for 30 days. Read it together, then talk about the big idea.",
+      tDay: "Day", tBook: "Book", tTopic: "Topic", tIdea: "Big idea", tTalk: "Talk about it", tRead: "Read", tWs: "Print worksheet",
+      tAllT: "Print every worksheet", tAllSub: "The quiz pages with answer keys for all 30 books, in one print job.",
+      tLang: "Language", tAllBtn: "Print all 30 worksheets", tPrep: "Preparing {n} books",
+      tClassT: "Class print: every child is the hero", tClassSub: "Print one book for the whole class. Every copy has that child's own name.",
+      cpBook: "Book", cpLang: "Language", cpWhat: "What to print", cpFull: "Full book (12 pages each)", cpQuiz: "Quiz pages only (pages 10 to 12 each)",
+      cpCount: "Number of learners", cpRows: "Learners", cpName: "Name", cpPaste: "Paste a list of names, one per line", cpUse: "Use this list",
+      cpSetAll: "Set all to", cpKey: "Answer keys", cpKeyNo: "No answer key on student copies", cpKeyAll: "Answer key on every copy",
+      cpTeacher: "Add one teacher copy with answers at the end", cpPrint: "Print", cpClear: "Clear class list",
+      cpClearAsk: "Clear the whole class list from this device?", cpShrinkAsk: "This will remove learners who already have names. Continue?",
+      cpPrivacy: "The names stay on this device only and are never sent anywhere.",
+      cpTotal: "{n} learners × {p} pages = {t} A5 pages", cpTotalT: " + teacher copy ({p} pages)",
+      cpGroupsNote: "That is a lot of paper. Print in groups instead:", cpGroup: "Print learners {a} to {b}",
+      cpEmptyWarn: "{n} rows have no name.", cpFix: "Go back and fix", cpFriend: "Print them with the friendly word",
+      cpDup: "same name as row {n}", cpPasteCut: "Only the first 60 names were used.", cpPasteLong: "Some names were longer than 20 characters and were cut.",
+      cpTeacherLabel: "Teacher copy with answers", rowN: "Learner {n}", cpTeacherOnly: "The teacher copy prints with the last group.",
+      ccT: "Class certificates", ccSub: "Print one certificate for each learner in the class list above.", ccTier: "Certificate level", ccN: "Books finished (5 to 30)", ccPrint: "Print certificates",
+      tFlyerT: "Printable flyer", tFlyerSub: "A one page flyer with a QR code, to help Sikka Stories reach more children."
+    },
+    hi: {
+      navTeachers: "शिक्षकों के लिए", // CHECK
+      botwT: "इस हफ़्ते की किताब", botwRead: "अभी पढ़ो", botwChal: "इस हफ़्ते की चुनौती", dateTo: " से ", comingNext: "जल्द आ रही है", // CHECK
+      playStripT: "इस हफ़्ते खेलो और जीतो", playNow: "अभी खेलो", // CHECK
+      chalT: "इस हफ़्ते की चुनौती", chalLinked: "इस हफ़्ते की किताब से जुड़ा", noScoresWeek: "इस हफ़्ते अभी कोई स्कोर नहीं। पहले तुम बनो!", // CHECK
+      viewsN: "{n} बार देखा गया", // CHECK
+      aboutViews: "हर बार कोई साइट खोलता है तो एक बेनाम कुल संख्या में एक जुड़ जाता है, जो पन्ने के ऊपर दिखती है। सिर्फ़ संख्या सेव होती है, देखने वाले के बारे में कुछ नहीं।", // CHECK
+      stampZero: "क्विज़ के हर सवाल का सही जवाब दो और अपना पहला स्टैम्प कमाओ", dayOf: "दिन {n} / 30", welcome: "फिर से स्वागत है, {name}", // CHECK
+      finCert: "मेरा प्रमाणपत्र प्रिंट करो", // CHECK
+      installBtn: "सिक्का स्टोरीज़ को अपने फ़ोन में सेव करो", installIos: "iPhone पर: शेयर बटन दबाओ, फिर \"होम स्क्रीन में जोड़ें\" दबाओ।", // CHECK
+      installNote: "जो किताबें तुमने खोली हैं, वे मोबाइल डेटा के बिना भी चलती रहेंगी", // CHECK
+      saveMenu: "सेव, प्रिंट, शेयर", pdfAs: "{l} में PDF सेव करो", blankN: "खाली जगह {n}", // CHECK
+      tTitle: "शिक्षकों के लिए", // CHECK
+      tIntro: "सिक्का स्टोरीज़ मुफ़्त है और इसमें साइन अप की ज़रूरत नहीं। हर किताब 12 A5 पन्नों में प्रिंट होती है, और पन्ना 12 पर उत्तर-कुंजी है।", // CHECK
+      tPlanT: "30 दिन की कक्षा योजना", tPlanSub: "30 दिन, रोज़ एक किताब। साथ में पढ़ें, फिर मुख्य विचार पर बात करें।", // CHECK
+      tDay: "दिन", tBook: "किताब", tTopic: "विषय", tIdea: "मुख्य विचार", tTalk: "बातचीत का सवाल", tRead: "पढ़ें", tWs: "वर्कशीट प्रिंट करें", // CHECK
+      tAllT: "सारी वर्कशीट प्रिंट करें", tAllSub: "सभी 30 किताबों के क्विज़ पन्ने, उत्तर-कुंजी के साथ, एक ही प्रिंट में।", // CHECK
+      tLang: "भाषा", tAllBtn: "सभी 30 वर्कशीट प्रिंट करें", tPrep: "{n} किताबें तैयार हो रही हैं", // CHECK
+      tClassT: "कक्षा के लिए प्रिंट: हर बच्चा हीरो", tClassSub: "पूरी कक्षा के लिए एक किताब प्रिंट करें। हर प्रति पर उसी बच्चे का नाम होगा।", // CHECK
+      cpBook: "किताब", cpLang: "भाषा", cpWhat: "क्या प्रिंट करना है", cpFull: "पूरी किताब (हर प्रति 12 पन्ने)", cpQuiz: "सिर्फ़ क्विज़ पन्ने (हर प्रति पन्ने 10 से 12)", // CHECK
+      cpCount: "विद्यार्थियों की संख्या", cpRows: "विद्यार्थी", cpName: "नाम", cpPaste: "नामों की सूची चिपकाएँ, हर पंक्ति में एक नाम", cpUse: "यह सूची इस्तेमाल करें", // CHECK
+      cpSetAll: "सभी को यह करें", cpKey: "उत्तर-कुंजी", cpKeyNo: "विद्यार्थी की प्रति पर उत्तर-कुंजी नहीं", cpKeyAll: "हर प्रति पर उत्तर-कुंजी", // CHECK
+      cpTeacher: "अंत में उत्तरों के साथ एक शिक्षक प्रति जोड़ें", cpPrint: "प्रिंट करें", cpClear: "कक्षा की सूची मिटाएँ", // CHECK
+      cpClearAsk: "इस डिवाइस से पूरी कक्षा की सूची मिटा दें?", cpShrinkAsk: "इससे नाम भरे हुए विद्यार्थी हट जाएँगे। आगे बढ़ें?", // CHECK
+      cpPrivacy: "नाम सिर्फ़ इसी डिवाइस पर रहते हैं और कहीं नहीं भेजे जाते।", // CHECK
+      cpTotal: "{n} विद्यार्थी × {p} पन्ने = {t} A5 पन्ने", cpTotalT: " + शिक्षक प्रति ({p} पन्ने)", // CHECK
+      cpGroupsNote: "इसमें बहुत काग़ज़ लगेगा। समूहों में प्रिंट करें:", cpGroup: "विद्यार्थी {a} से {b} प्रिंट करें", // CHECK
+      cpEmptyWarn: "{n} पंक्तियों में नाम नहीं है।", cpFix: "वापस जाएँ और नाम भरें", cpFriend: "\"दोस्त\" शब्द के साथ प्रिंट करें", // CHECK
+      cpDup: "पंक्ति {n} जैसा ही नाम", cpPasteCut: "सिर्फ़ पहले 60 नाम लिए गए।", cpPasteLong: "कुछ नाम 20 अक्षरों से लंबे थे, उन्हें छोटा किया गया।", // CHECK
+      cpTeacherLabel: "शिक्षक प्रति, उत्तरों के साथ", rowN: "विद्यार्थी {n}", cpTeacherOnly: "शिक्षक प्रति आख़िरी समूह के साथ प्रिंट होती है।", // CHECK
+      ccT: "कक्षा के प्रमाणपत्र", ccSub: "ऊपर की कक्षा-सूची के हर विद्यार्थी के लिए एक प्रमाणपत्र प्रिंट करें।", ccTier: "प्रमाणपत्र का स्तर", ccN: "पूरी की गई किताबें (5 से 30)", ccPrint: "प्रमाणपत्र प्रिंट करें", // CHECK
+      tFlyerT: "प्रिंट करने वाला फ्लायर", tFlyerSub: "QR कोड वाला एक पन्ने का फ्लायर, ताकि सिक्का स्टोरीज़ और बच्चों तक पहुँचे।" // CHECK
+    },
+    mr: {
+      navTeachers: "शिक्षकांसाठी", // CHECK
+      botwT: "या आठवड्याचं पुस्तक", botwRead: "आता वाच", botwChal: "या आठवड्याचं आव्हान", dateTo: " ते ", comingNext: "लवकरच येत आहे", // CHECK
+      playStripT: "या आठवड्यात खेळ आणि जिंक", playNow: "आता खेळ", // CHECK
+      chalT: "या आठवड्याचं आव्हान", chalLinked: "या आठवड्याच्या पुस्तकाशी जोडलेलं", noScoresWeek: "या आठवड्यात अजून गुण नाहीत. पहिला तू हो!", // CHECK
+      viewsN: "{n} वेळा पाहिले", // CHECK
+      aboutViews: "प्रत्येक भेटीमुळे एका निनावी एकूण संख्येत एकाची भर पडते, जी पानाच्या वरच्या भागात दिसते. फक्त संख्या साठवली जाते, पाहणाऱ्याबद्दल काहीही नाही.", // CHECK
+      stampZero: "प्रश्नमंजुषेच्या प्रत्येक प्रश्नाचं बरोबर उत्तर दे आणि तुझा पहिला स्टॅम्प मिळव", dayOf: "दिवस {n} / 30", welcome: "पुन्हा स्वागत आहे, {name}", // CHECK
+      finCert: "माझं प्रमाणपत्र प्रिंट कर", // CHECK
+      installBtn: "सिक्का स्टोरीज तुझ्या फोनमध्ये सेव कर", installIos: "iPhone वर: शेअर बटण दाब, मग \"होम स्क्रीनवर जोडा\" दाब.", // CHECK
+      installNote: "तू उघडलेली पुस्तकं मोबाइल डेटाशिवायही चालत राहतील", // CHECK
+      saveMenu: "सेव, प्रिंट, शेअर", pdfAs: "{l} मध्ये PDF सेव कर", blankN: "रिकामी जागा {n}", // CHECK
+      tTitle: "शिक्षकांसाठी", // CHECK
+      tIntro: "सिक्का स्टोरीज मोफत आहे आणि साइन अप करण्याची गरज नाही. प्रत्येक पुस्तक 12 A5 पानांत प्रिंट होतं आणि पान 12 वर उत्तरसूची असते.", // CHECK
+      tPlanT: "30 दिवसांची वर्गयोजना", tPlanSub: "30 दिवस, रोज एक पुस्तक. एकत्र वाचा, मग मुख्य कल्पनेवर बोला.", // CHECK
+      tDay: "दिवस", tBook: "पुस्तक", tTopic: "विषय", tIdea: "मुख्य कल्पना", tTalk: "चर्चेचा प्रश्न", tRead: "वाचा", tWs: "वर्कशीट प्रिंट करा", // CHECK
+      tAllT: "सर्व वर्कशीट प्रिंट करा", tAllSub: "सर्व 30 पुस्तकांची प्रश्नमंजुषेची पानं, उत्तरसूचीसह, एकाच प्रिंटमध्ये.", // CHECK
+      tLang: "भाषा", tAllBtn: "सर्व 30 वर्कशीट प्रिंट करा", tPrep: "{n} पुस्तकं तयार होत आहेत", // CHECK
+      tClassT: "वर्गासाठी प्रिंट: प्रत्येक मूल हीरो", tClassSub: "संपूर्ण वर्गासाठी एक पुस्तक प्रिंट करा. प्रत्येक प्रतीवर त्या मुलाचं स्वतःचं नाव असेल.", // CHECK
+      cpBook: "पुस्तक", cpLang: "भाषा", cpWhat: "काय प्रिंट करायचं", cpFull: "पूर्ण पुस्तक (प्रत्येक प्रत 12 पानं)", cpQuiz: "फक्त प्रश्नमंजुषेची पानं (प्रत्येक प्रत पान 10 ते 12)", // CHECK
+      cpCount: "विद्यार्थ्यांची संख्या", cpRows: "विद्यार्थी", cpName: "नाव", cpPaste: "नावांची यादी चिकटवा, प्रत्येक ओळीत एक नाव", cpUse: "ही यादी वापरा", // CHECK
+      cpSetAll: "सर्वांना हे करा", cpKey: "उत्तरसूची", cpKeyNo: "विद्यार्थ्याच्या प्रतीवर उत्तरसूची नको", cpKeyAll: "प्रत्येक प्रतीवर उत्तरसूची", // CHECK
+      cpTeacher: "शेवटी उत्तरांसह एक शिक्षक प्रत जोडा", cpPrint: "प्रिंट करा", cpClear: "वर्गाची यादी पुसा", // CHECK
+      cpClearAsk: "या उपकरणावरून संपूर्ण वर्गाची यादी पुसायची?", cpShrinkAsk: "यामुळे नावं भरलेले विद्यार्थी निघून जातील. पुढे जायचं?", // CHECK
+      cpPrivacy: "नावं फक्त याच उपकरणावर राहतात आणि कुठेही पाठवली जात नाहीत.", // CHECK
+      cpTotal: "{n} विद्यार्थी × {p} पानं = {t} A5 पानं", cpTotalT: " + शिक्षक प्रत ({p} पानं)", // CHECK
+      cpGroupsNote: "यासाठी खूप कागद लागेल. गटांमध्ये प्रिंट करा:", cpGroup: "विद्यार्थी {a} ते {b} प्रिंट करा", // CHECK
+      cpEmptyWarn: "{n} ओळींमध्ये नाव नाही.", cpFix: "परत जा आणि नावं भरा", cpFriend: "\"मित्र\" या शब्दासह प्रिंट करा", // CHECK
+      cpDup: "ओळ {n} सारखंच नाव", cpPasteCut: "फक्त पहिली 60 नावं घेतली.", cpPasteLong: "काही नावं 20 अक्षरांपेक्षा मोठी होती, ती लहान केली.", // CHECK
+      cpTeacherLabel: "शिक्षक प्रत, उत्तरांसह", rowN: "विद्यार्थी {n}", cpTeacherOnly: "शिक्षक प्रत शेवटच्या गटासोबत प्रिंट होते.", // CHECK
+      ccT: "वर्गाची प्रमाणपत्रं", ccSub: "वरील वर्गयादीतील प्रत्येक विद्यार्थ्यासाठी एक प्रमाणपत्र प्रिंट करा.", ccTier: "प्रमाणपत्राचा स्तर", ccN: "पूर्ण केलेली पुस्तकं (5 ते 30)", ccPrint: "प्रमाणपत्रं प्रिंट करा", // CHECK
+      tFlyerT: "प्रिंट करण्याचा फ्लायर", tFlyerSub: "QR कोड असलेला एका पानाचा फ्लायर, म्हणजे सिक्का स्टोरीज आणखी मुलांपर्यंत पोहोचेल." // CHECK
+    }
+  };
+  Object.keys(N).forEach(function (l) { Object.keys(N[l]).forEach(function (k) { window.UI2[l][k] = N[l][k]; }); });
+})();

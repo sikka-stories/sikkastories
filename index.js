@@ -38,13 +38,12 @@
     h.innerHTML = Art.scene(0, hero ? hero.g : "g", "money-swap");
   }
 
-  /* Topic filter */
-  var topics = [];
-  BOOKS.forEach(function (b) { var k = b.topic[lang]; if (topics.indexOf(k) < 0) topics.push(k); });
+  /* Section filter: All, plus the four sections of the library (book numbers 1 to 6, 7 to 13, 14 to 20, 21 to 30) */
+  var SECT = [[0, 6], [6, 13], [13, 20], [20, 30]], SECT_NAMES = [u.g1, u.g2, u.g3, u.g4];
   var current = "", query = "";
   function drawChips() {
-    $("chips").innerHTML = [""].concat(topics).map(function (k) {
-      return '<button type="button" data-k="' + App.esc(k) + '" aria-pressed="' + (k === current) + '">' + App.esc(k || t.all) + "</button>";
+    $("chips").innerHTML = [["", t.all]].concat(SECT_NAMES.map(function (n, i) { return [String(i), n]; })).map(function (x) {
+      return '<button type="button" data-k="' + x[0] + '" aria-pressed="' + (x[0] === current) + '">' + App.esc(x[1]) + "</button>";
     }).join("");
     document.querySelectorAll("#chips button").forEach(function (b) {
       b.addEventListener("click", function () { current = b.getAttribute("data-k"); drawChips(); drawGrid(); });
@@ -58,13 +57,13 @@
   function drawGrid() {
     var stamps = App.getStamps();
     var shown = BOOKS.filter(function (b) {
-      if (current && b.topic[lang] !== current) return false;
+      if (current !== "") { var ix = BOOKS.indexOf(b), r = SECT[+current]; if (ix < r[0] || ix >= r[1]) return false; }
       if (!query) return true;
       var hay = [b.topic[lang], b.cardTitle && b.cardTitle[lang], b.subtitle && b.subtitle[lang], b.title[lang].replace("{name}", "")].join(" ").toLowerCase();
       return hay.indexOf(query) >= 0;
     });
     if (!shown.length) { $("grid").innerHTML = '<p class="none">' + App.esc(t.noResults) + "</p>"; return; }
-    var grouped = !query && !current;
+    var grouped = !query && current === "";
     var GROUPS = [[0, u.g1], [6, u.g2], [13, u.g3], [20, u.g4]];
     $("grid").innerHTML = shown.map(function (b) {
       var live = b.status === "live";
@@ -96,13 +95,60 @@
     else if (firstLeft) { st.textContent = t.continueBook.replace("{n}", firstLeft.n); st.href = "book.html?b=" + firstLeft.b.slug + "&lang=" + lang; }
     else { st.textContent = t.allDone.replace("{n}", BOOKS.length); st.href = "#lib"; }
     var bar = $("stampsbar");
-    if (!stamps.length) { bar.hidden = true; return; }
     bar.hidden = false;
+    var days = Math.min(30, App.getDays().length);
     var dots = BOOKS.map(function (b) { return '<i class="' + (stamps.indexOf(b.slug) >= 0 ? "on" : "") + '"></i>'; }).join("");
-    bar.innerHTML = "<b>" + App.esc(t.stampsT) + ": " + stamps.length + " / " + BOOKS.length + '</b><span class="dots" aria-hidden="true">' + dots + "</span><small>" + App.esc(t.stampNote) + "</small>" + (stamps.length >= 5 ? '<a class="btn certlink" href="certificate.html?lang=' + lang + '">' + App.esc(u.certBtn) + "</a>" : "");
+    bar.innerHTML = "<b>" + App.esc(t.stampsT) + ": " + stamps.length + " / " + BOOKS.length + '</b><span class="dots" aria-hidden="true">' + dots + "</span>" + (days ? '<span class="dayline">' + App.esc(u.dayOf.replace("{n}", days)) + "</span>" : "") + "<small>" + App.esc(stamps.length ? t.stampNote : u.stampZero) + "</small>" + (stamps.length >= 5 ? '<a class="btn certlink" href="certificate.html?lang=' + lang + '">' + App.esc(u.certBtn) + "</a>" : "");
+    /* Welcome back: only for a reader who saved a name and has at least one stamp */
+    var wl = $("welcome");
+    if (hero && !hero.auto && stamps.length) { wl.textContent = u.welcome.replace("{name}", function () { return hero.name; }); wl.hidden = false; }
+    else { wl.textContent = ""; wl.hidden = true; }
   }
   $("q").addEventListener("input", function () { query = this.value.trim().toLowerCase(); drawGrid(); });
 
-  App.heroChip($("herochip"), lang, function (h) { hero = h; drawHeroArt(); drawGrid(); });
-  drawHeroArt(); drawChips(); drawGrid(); drawProgress();
+  /* Book of the week and this week's challenge (chosen in books.js, see SITE.weekly) */
+  function drawBotw() {
+    var wk = App.thisWeek(), bk = BOOKS.filter(function (b) { return b.slug === wk.book; })[0], box = $("botw"), strip = $("playstrip");
+    if (!bk) { box.hidden = true; strip.hidden = true; return; }
+    var plain = (bk.cardTitle && bk.cardTitle[lang]) || bk.title[lang].replace("{name}", "").trim();
+    var done = App.getStamps().indexOf(bk.slug) >= 0, g = hero ? hero.g : "g";
+    var game = u.games[wk.game], playUrl = "play.html?lang=" + lang + "&g=" + wk.game;
+    var nx = SITE.next, nextLine = "";
+    if (nx && /^\d{4}-\d{2}-\d{2}$/.test(nx.date || "") && nx.title && nx.title[lang] && App.todayIST() <= nx.date) {
+      nextLine = u.comingNext + ": " + nx.title[lang] + " (" + App.dateLabel(lang, nx.date) + ")";
+    }
+    box.innerHTML =
+      '<div class="bthumb" style="background:' + Art.sky(bk.slug)[0] + '" aria-hidden="true">' + Art.scene(0, g, bk.slug) + "</div>" +
+      '<div class="bmain"><h2 class="blab" id="botw-t">' + App.esc(u.botwT) + ' <span class="bdates">&middot; ' + App.esc(App.weekLabel(lang, wk)) + "</span></h2>" +
+      '<p class="btitle"><b class="num">' + (BOOKS.indexOf(bk) + 1) + "</b> " + App.esc(plain) + (done ? ' <span class="pill done">&#10003; ' + App.esc(t.stampDone) + "</span>" : "") + "</p>" +
+      '<p class="bsub">' + App.esc(bk.subtitle[lang]) + "</p></div>" +
+      '<div class="bbtns"><a class="btn primary big" href="book.html?b=' + bk.slug + "&lang=" + lang + '">' + App.esc(u.botwRead) + '</a><a class="btn" href="' + playUrl + '">' + App.esc(u.botwChal) + "</a></div>" +
+      (nextLine ? '<p class="bnext">' + App.esc(nextLine) + "</p>" : "");
+    box.hidden = false;
+    strip.setAttribute("aria-label", u.playStripT);
+    strip.innerHTML = "<b>" + App.esc(u.playStripT) + "</b><span>" + (game ? '<span aria-hidden="true">' + game[2] + "</span> " + App.esc(game[0]) : "") + '</span><a class="btn primary" href="' + playUrl + '">' + App.esc(u.playNow) + "</a>";
+    strip.hidden = false;
+  }
+
+  /* Save Sikka Stories to the phone: the browser's install prompt on Android, a short how-to on iPhone, nothing when installed */
+  var iosOpen = false;
+  function drawInstall() {
+    var row = $("installrow"), mode = App.install.mode();
+    if (!mode) { row.hidden = true; return; }
+    row.hidden = false;
+    $("installbtn").textContent = "📲 " + u.installBtn;
+    $("installnote").textContent = u.installNote;
+    $("iosnote").textContent = u.installIos;
+    $("iosnote").hidden = !(mode === "ios" && iosOpen);
+    $("installbtn").setAttribute("aria-expanded", mode === "ios" ? String(iosOpen) : "false");
+  }
+  $("installbtn").addEventListener("click", function () {
+    var mode = App.install.mode();
+    if (mode === "prompt") App.install.prompt().then(drawInstall);
+    else if (mode === "ios") { iosOpen = !iosOpen; drawInstall(); }
+  });
+  App.install.onChange(drawInstall);
+
+  App.heroChip($("herochip"), lang, function (h) { hero = h; drawHeroArt(); drawGrid(); drawProgress(); drawBotw(); });
+  drawHeroArt(); drawChips(); drawGrid(); drawProgress(); drawBotw(); drawInstall();
 })();

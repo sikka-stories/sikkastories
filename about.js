@@ -4,6 +4,8 @@
   var a = { title: t.about.title, items: t.about.items.slice() };
   /* The accounts paragraph is shown only when online features are switched on, so the page always tells the truth. */
   if (window.Acct && Acct.enabled && t.aboutAcct) a.items.splice(3, 0, t.aboutAcct);
+  /* The visit counter sentence is added to "Your privacy" only when the online features are on, so the page only says it when it is true. */
+  if (window.Acct && Acct.enabled && UI2[lang].aboutViews && a.items[2]) a.items[2] = [a.items[2][0], a.items[2][1] + " " + UI2[lang].aboutViews];
   document.title = a.title + " | " + SITE.name[lang];
   document.getElementById("about").innerHTML = "<h1>" + App.esc(a.title) + "</h1>" + a.items.map(function (it) {
     return "<h2>" + App.esc(it[0]) + "</h2><p>" + App.esc(it[1]) + "</p>";

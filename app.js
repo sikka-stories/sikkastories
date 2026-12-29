@@ -48,7 +48,7 @@
     function link(href, label, id, extra) {
       return '<a href="' + href + ".html?lang=" + lang + '"' + (page === id ? ' aria-current="page"' : "") + (extra || "") + ">" + label + "</a>";
     }
-    var h = link("index", esc(u2.navBooks), "index") + link("play", "🎮 " + esc(u2.navPlay), "play");
+    var h = link("index", esc(u2.navBooks), "index") + link("play", "🎮 " + esc(u2.navPlay), "play") + link("teachers", esc(u2.navTeachers), "teachers");
     if (window.Acct && window.Acct.enabled) h += '<a class="me" id="mechip" href="account.html?lang=' + lang + '"' + (page === "account" ? ' aria-current="page"' : "") + ">" + esc(u2.signIn) + "</a>";
     return '<nav class="mainnav" aria-label="' + esc((window.UI2 && window.UI2[lang] && window.UI2[lang].navMain) || "Main menu") + '"><div class="wrap">' + h + "</div></nav>";
   }
@@ -101,12 +101,13 @@
   }
   function viewsHtml(lang) {
     var lab = sget("viewsLabel", lang) || "All-time views";
-    return '<span class="views" id="views" hidden title="' + esc(lab) + '" aria-label="' + esc(lab) + '">' + EYE + "<b></b></span>";
+    return '<span class="views" id="views" data-lang="' + lang + '" hidden title="' + esc(lab) + '" aria-label="' + esc(lab) + '">' + EYE + "<b></b></span>";
   }
   function showViews() {
     var C = window.SS_CONFIG || {}, el = document.getElementById("views");
     if (!el || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(C.url || "") || !/^[A-Za-z0-9._-]{20,}$/.test(C.key || "")) return;
     var first = true;
+    /* The number counts visits: ss_view adds one per browser session, ss_views only reads the total. */
     try { first = !sessionStorage.getItem("ss-viewed"); } catch (e) {}
     fetch(C.url + "/rest/v1/rpc/" + (first ? "ss_view" : "ss_views"), {
       method: "POST",
@@ -116,7 +117,10 @@
       if (typeof n !== "number" || n < 0) return;
       try { sessionStorage.setItem("ss-viewed", "1"); } catch (e) {}
       if (n < ((window.SITE.minViews | 0) || 0)) return;
-      el.querySelector("b").textContent = n.toLocaleString("en-IN");
+      var u2 = (window.UI2 && window.UI2[el.getAttribute("data-lang")]) || {};
+      var txt = (u2.viewsN || "{n}").replace("{n}", n.toLocaleString("en-IN"));
+      el.querySelector("b").textContent = txt;
+      el.setAttribute("title", txt); el.setAttribute("aria-label", txt);
       el.hidden = false;
     }).catch(function () {});
   }
@@ -149,6 +153,81 @@
       document.body.insertBefore(sk, document.body.firstChild);
       var m = document.querySelector("main"); if (m) { m.id = "main"; m.setAttribute("tabindex", "-1"); }
     }
+  }
+
+  /* ---------- The week: Monday 00:00 to Sunday 23:59 Indian time (the same week the leaderboards use) ----------
+     App.thisWeek() returns { start, end, startMs, endsAt, book, game, weekNo }.
+     start and end are YYYY-MM-DD (Monday and Sunday). endsAt is the moment the next week starts, in milliseconds.
+     book and game come from SITE.weekly in books.js, or by themselves when the week has no valid line. */
+  var IST_MS = 19800000, DAY_MS = 864e5, WEEK0 = Date.UTC(2026, 11, 14) / DAY_MS; /* Monday 14 Dec 2026 */
+  var GAME_IDS = ["quiz-sprint", "need-or-want", "right-change", "best-buy", "scam-or-safe", "coin-count"]; /* the games that can be the weekly challenge (daily-quiz is not one) */
+  function mod(a, n) { return ((a % n) + n) % n; }
+  function dayNumIST(ms) { return Math.floor((ms + IST_MS) / DAY_MS); }
+  function weekStartDay(day) { return day - mod(day + 3, 7); } /* day 0 was a Thursday */
+  function ymd(day) { return new Date(day * DAY_MS).toISOString().slice(0, 10); }
+  function thisWeek(now) {
+    if (now == null) now = Date.now();
+    var sd = weekStartDay(dayNumIST(now)), w = Math.round((sd - WEEK0) / 7);
+    var live = (window.BOOKS || []).filter(function (b) { return b.status === "live"; });
+    var book = live.length ? live[mod(w, live.length)].slug : "";
+    var game = GAME_IDS[mod(w, GAME_IDS.length)];
+    var list = (window.SITE && window.SITE.weekly) || [];
+    if (Array.isArray(list)) {
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i], m = e && typeof e.from === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.from);
+        if (!m) continue;
+        var d = Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY_MS;
+        if (!isFinite(d) || weekStartDay(d) !== sd) continue;
+        if (live.some(function (b) { return b.slug === e.book; })) book = e.book;
+        if (GAME_IDS.indexOf(e.game) >= 0) game = e.game;
+        break;
+      }
+    }
+    return { start: ymd(sd), end: ymd(sd + 6), startMs: sd * DAY_MS - IST_MS, endsAt: (sd + 7) * DAY_MS - IST_MS, book: book, game: game, weekNo: w };
+  }
+  /* "14 to 20 Dec", written for the current language */
+  function weekLabel(lang, wk) {
+    var loc = lang === "en" ? "en-IN" : lang + "-IN", to = (window.UI2 && window.UI2[lang] && window.UI2[lang].dateTo) || " - ";
+    var a = new Date(wk.start + "T00:00:00Z"), b = new Date(wk.end + "T00:00:00Z");
+    var f = function (d, o) { o.timeZone = "UTC"; o.numberingSystem = "latn"; return d.toLocaleDateString(loc, o); };
+    if (a.getUTCMonth() === b.getUTCMonth()) return f(a, { day: "numeric" }) + to + f(b, { day: "numeric", month: "short" });
+    return f(a, { day: "numeric", month: "short" }) + to + f(b, { day: "numeric", month: "short" });
+  }
+  function dateLabel(lang, iso) {
+    var d = new Date(iso + "T00:00:00Z");
+    return isNaN(d) ? "" : d.toLocaleDateString(lang === "en" ? "en-IN" : lang + "-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC", numberingSystem: "latn" });
+  }
+  function todayIST() { return ymd(dayNumIST(Date.now())); }
+
+  /* ---------- Reading days: the dates (Indian time) on which the reader reached a quiz page. Kept on this phone only. ---------- */
+  var DKEY = "ss-days";
+  function getDays() {
+    var a = [];
+    try { a = JSON.parse(localStorage.getItem(DKEY) || "[]"); } catch (e) {}
+    return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x); }) : [];
+  }
+  function addDay() {
+    var a = getDays(), d = todayIST();
+    if (a.indexOf(d) >= 0) return false;
+    a.push(d); a.sort();
+    if (a.length > 60) a = a.slice(a.length - 60);
+    try { localStorage.setItem(DKEY, JSON.stringify(a)); } catch (e) {}
+    return true;
+  }
+
+  /* ---------- "Save to your phone": Android Chrome gives an install event; iPhone needs the Share menu ---------- */
+  var installEvt = null, installCbs = [];
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvt = e; installCbs.forEach(function (f) { f(); }); });
+  window.addEventListener("appinstalled", function () { installEvt = null; installCbs.forEach(function (f) { f(); }); });
+  function isStandalone() { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
+  function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  /* "" = hide the button, "prompt" = Android install, "ios" = show the how-to */
+  function installMode() { if (isStandalone()) return ""; if (installEvt) return "prompt"; return isIos() ? "ios" : ""; }
+  function installPrompt() {
+    if (!installEvt) return Promise.resolve(false);
+    var e = installEvt; installEvt = null;
+    try { e.prompt(); } catch (x) { return Promise.resolve(false); }
+    return Promise.resolve(e.userChoice).then(function (r) { return !!(r && r.outcome === "accepted"); }, function () { return false; });
   }
 
   /* ---------- Stamps: one per book, earned by getting every quiz answer right.
@@ -295,7 +374,7 @@
   function heroChip(host, lang, onChange) {
     var t = window.UI[lang], h = readHero(lang);
     host.innerHTML = h
-      ? '<button type="button" class="herochip" aria-label="' + esc(t.heroBar + ": " + h.name + ". " + t.change) + '"><span class="face">' + window.Art.headshot(h.g, 40) + '</span><span class="who"><small>' + esc(t.heroBar) + "</small><b>" + esc(h.name) + '</b></span><span class="edit">' + esc(t.change) + "</span></button>"
+      ? '<button type="button" class="herochip"><span class="face">' + window.Art.headshot(h.g, 40) + '</span><span class="who"><small>' + esc(t.heroBar) + "</small><b>" + esc(h.name) + '</b></span><span class="edit">' + esc(t.change) + "</span></button>"
       : '<button type="button" class="herochip empty"><span class="face">' + window.Art.headshot("g", 40) + '</span><span class="who"><b>' + esc(t.heroPick) + "</b></span></button>";
     host.querySelector("button").addEventListener("click", function () { openHeroModal(lang, onChange); });
   }
@@ -305,5 +384,8 @@
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
 
-  window.App = { readTime: readTime, getStamps: getStamps, addStamp: addStamp, getLang: getLang, chrome: chrome, esc: esc, readHero: readHero, tpl: tpl, heroForm: heroForm, heroChip: heroChip, openHeroModal: openHeroModal, openIntro: openIntro, sigHtml: sigHtml };
+  window.App = { readTime: readTime, getStamps: getStamps, addStamp: addStamp, getLang: getLang, chrome: chrome, esc: esc, readHero: readHero, tpl: tpl, heroForm: heroForm, heroChip: heroChip, openHeroModal: openHeroModal, openIntro: openIntro, sigHtml: sigHtml,
+    thisWeek: thisWeek, weekLabel: weekLabel, dateLabel: dateLabel, todayIST: todayIST, GAME_IDS: GAME_IDS,
+    getDays: getDays, addDay: addDay,
+    install: { mode: installMode, prompt: installPrompt, onChange: function (f) { installCbs.push(f); } } };
 })();

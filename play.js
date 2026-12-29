@@ -1,4 +1,4 @@
-/* Play page: seven quick games, weekly leaderboards, last weeks' winners. */
+/* Play page: seven quick games, this week's challenge, weekly leaderboards, past winners (hidden when the newest is over 21 days old). */
 (function () {
   var lang = App.getLang(), t = UI[lang], u = UI2[lang];
   App.chrome(lang);
@@ -19,12 +19,29 @@
   var root = $("play");
   root.innerHTML =
     '<div id="hub"><h1>' + esc(u.playTitle) + '</h1><p class="lead">' + esc(u.playSub) + '</p><div id="who"></div>' +
+    '<section class="chal" id="chal" aria-labelledby="chal-t"></section>' +
     '<div class="ggrid" id="ggrid"></div>' +
     '<section class="boards" id="boards"><h2>' + esc(u.board) + '</h2><div class="bchips" id="bchips" role="group"></div>' +
     '<div class="pertabs" id="pertabs" role="group"></div><p class="note" id="reset"></p><ol class="rows" id="rows"></ol><p class="note" id="mine"></p>' +
     '<p class="note">' + esc(u.prizes) + '</p></section>' +
-    '<section class="hall" id="hall"><h2>' + esc(u.hall) + '</h2><div id="hallbody"></div></section></div>' +
+    '<section class="hall" id="hall" hidden><h2>' + esc(u.hall) + '</h2><div id="hallbody"></div></section></div>' +
     '<div id="arena" hidden></div>';
+
+  /* ---------- This week's challenge (set in books.js, see SITE.weekly) ---------- */
+  var wk = App.thisWeek(), cg = wk.game;
+  var cbook = BOOKS.filter(function (b) { return b.slug === wk.book; })[0];
+  function leftText() {
+    var ms = Math.max(0, wk.endsAt - Date.now());
+    return u.resets.replace("{d}", Math.floor(ms / 864e5)).replace("{h}", Math.floor(ms % 864e5 / 36e5));
+  }
+  function drawChal() {
+    var g = u.games[cg], bt = cbook ? ((cbook.cardTitle && cbook.cardTitle[lang]) || cbook.title[lang].replace("{name}", "").trim()) : "";
+    $("chal").innerHTML = '<p class="gi" aria-hidden="true">' + g[2] + '</p><div><h2 id="chal-t">' + esc(u.chalT) + '</h2><p class="cname2">' + esc(g[0]) + "</p></div>" +
+      (cbook ? '<p class="cmeta">' + esc(u.chalLinked) + ': <a href="book.html?b=' + cbook.slug + "&lang=" + lang + '">' + esc(bt) + "</a></p>" : "") +
+      '<p class="cleft" id="cleft">' + esc(leftText()) + '</p><p class="cprize">' + esc(u.prizes) + '</p><button type="button" class="btn primary big" id="chalgo">' + esc(u.playNow) + "</button>";
+    $("chalgo").addEventListener("click", function () { openGame(cg); });
+  }
+  setInterval(function () { var el = $("cleft"); if (el) el.textContent = leftText(); }, 60000);
 
   function drawWho() {
     var w = $("who");
@@ -124,7 +141,7 @@
   }
 
   /* ---------- Leaderboard ---------- */
-  var bGame = "all", bPeriod = "week";
+  var bGame = cg, bPeriod = "week"; /* the board opens on this week's challenge game, This week */
   function drawBoardChips() {
     var all = [["all", u.overall]].concat(Games.order.map(function (id) { return [id, u.games[id][0]]; }));
     $("bchips").innerHTML = all.map(function (x) { return '<button type="button" data-g="' + x[0] + '" aria-pressed="' + (bGame === x[0]) + '">' + esc(x[1]) + "</button>"; }).join("");
@@ -142,7 +159,10 @@
       $("rows").innerHTML = r.rows.length ? r.rows.map(function (x) {
         return '<li class="' + (x.username === me ? "me" : "") + '"><span class="rk">' + (MEDAL[x.rank - 1] || x.rank) + '</span><span class="av" aria-hidden="true">' + esc(Acct.avatar(x.avatar)) + "</span><b>" + esc(x.username) + "</b>" +
           (x.crowns ? ' <span class="crown" title="' + esc(u.crowns) + '">👑' + (x.crowns > 1 ? "×" + esc(x.crowns) : "") + "</span>" : "") + '<span class="sc">' + esc(x.score) + "</span></li>";
-      }).join("") : '<li class="none">' + esc(u.noScores) + "</li>";
+      }).join("") : bPeriod === "week"
+        ? '<li class="none noscores"><p>' + esc(u.noScoresWeek) + '</p><button type="button" class="btn primary" id="nsplay">' + esc(u.playNow) + "</button></li>"
+        : '<li class="none">' + esc(u.noScores) + "</li>";
+      var nb = $("nsplay"); if (nb) nb.addEventListener("click", function () { openGame(bGame === "all" ? cg : bGame); });
       $("mine").textContent = r.me ? u.you + ": #" + r.me.rank + " · " + r.me.score : "";
       var ms = new Date(r.ends).getTime() - Date.now();
       $("reset").textContent = bPeriod === "week" && ms > 0 ? u.resets.replace("{d}", Math.floor(ms / 864e5)).replace("{h}", Math.floor(ms % 864e5 / 36e5)) : "";
@@ -152,9 +172,12 @@
     if (!Acct.enabled) return;
     Acct.init().then(function () { return Acct.hall(); }).then(function (rows) {
       rows = rows || [];
-      if (!rows.length) { $("hallbody").innerHTML = '<p class="note">' + esc(u.noHall) + "</p>"; return; }
       var weeks = [];
       rows.forEach(function (x) { if (weeks.indexOf(x.week) < 0) weeks.push(x.week); });
+      weeks.sort().reverse();
+      /* Hide the whole section when there are no winners yet or the newest week is over 21 days old, so the page never looks abandoned */
+      var age = weeks.length ? (Date.now() - new Date(weeks[0] + "T00:00:00").getTime()) / 864e5 : Infinity;
+      if (!(age <= 21)) { $("hall").hidden = true; return; }
       var loc = lang === "en" ? "en-IN" : lang + "-IN";
       $("hallbody").innerHTML = weeks.slice(0, 2).map(function (w) {
         var games = ["all"].concat(Games.order);
@@ -166,9 +189,13 @@
         var d = new Date(w + "T00:00:00");
         return '<div class="hweek"><h3>' + esc(d.toLocaleDateString(loc, { day: "numeric", month: "short" })) + "</h3><ul>" + lines + "</ul></div>";
       }).join("");
+      $("hall").hidden = false;
     }).catch(function () {});
   }
 
-  drawWho(); drawGrid(); drawBoardChips(); loadBoard(); loadHall();
+  drawChal(); drawWho(); drawGrid(); drawBoardChips(); loadBoard(); loadHall();
+  /* play.html?g=quiz-sprint opens that game straight away (links from the home page); an unknown id is ignored */
+  var qg = new URLSearchParams(location.search).get("g");
+  if (qg && Games.order.indexOf(qg) >= 0) openGame(qg);
   if (Acct.enabled) Acct.onChange(function () { drawWho(); });
 })();

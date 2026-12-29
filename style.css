@@ -201,7 +201,7 @@ footer { border-top: 2px solid var(--line); margin-top: 30px; padding: 20px 0 40
 .promise { margin-top: 8px; padding: 14px; border: 3px dashed var(--ink); border-radius: 14px; background: #fff8e1; }
 .promise h2 { margin: 0 0 4px !important; font-size: 22px !important; }
 .promise p { margin: 0; font-size: 20px; }
-.promise .sig { margin-top: 10px; font-size: 16px; color: var(--muted); }
+.promise .psig { margin-top: 10px; font-size: 16px; color: var(--muted); }
 
 /* Print: every page of the book becomes one printed page (10 in total). */
 @page { size: A5 portrait; margin: 10mm; }
@@ -286,7 +286,7 @@ body.noscroll { overflow: hidden; }
   .promise { padding: 8px 10px; margin-top: 4px; }
   .promise h2 { font-size: 14pt !important; }
   .promise p { font-size: 12.5pt; }
-  .promise .sig { margin-top: 6px; font-size: 11pt; }
+  .promise .psig { margin-top: 6px; font-size: 11pt; }
   .key { font-size: 9pt; line-height: 1.35; margin-top: 6px; }
 }
 
@@ -630,3 +630,134 @@ h3.grp:first-child { margin-top: 0; }
 .aboutsig { margin: 26px 0 8px; }
 .aboutsig .sigwrap { margin: 0; }
 @media print { .sigwrap { display: none; } }
+
+
+/* ---------- Quiz word bank: tap a word to fill the active blank ---------- */
+.bank .wbtn { font: inherit; display: inline-block; margin: 2px 4px; padding: 1px 10px; border: 2px solid var(--ink); border-radius: 999px; background: #fff3d6; color: var(--ink); cursor: pointer; }
+.bank .wbtn:hover { background: #ffe9b0; }
+.frow .blank { font: inherit; font-size: 17px; margin: 0 6px; padding: 2px 12px; min-width: 7em; border: 2px dashed var(--ink); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; vertical-align: middle; }
+.frow .blank.on { border-style: solid; background: #fff3d6; outline: 3px solid #3a86ff; outline-offset: 1px; }
+.frow .blank.ok { background: #d9f5d0; border-color: #2e7d32; border-style: solid; }
+.frow .blank.bad { background: #ffe0e0; border-color: #c62828; border-style: solid; }
+@media screen { .bank .wbtn, .frow .blank { min-height: 44px; } .bank .wbtn { padding: 4px 14px; } }
+@media print { .frow .blank { display: none !important; } }
+@media print { .bank .wbtn { padding: 1px 10px; line-height: inherit; box-shadow: none; } }
+@media print { .bank .wbtn { padding: 0 9px; } }
+
+/* ---------- Phone book toolbar: one "Save, print, share" menu ---------- */
+.savewrap { display: none; position: relative; }
+.savewrap[hidden] { display: none !important; }
+.savelist { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: flex; flex-direction: column; gap: 8px; min-width: 240px; max-width: calc(100vw - 32px); padding: 10px; background: #fff; border: 3px solid var(--ink); border-radius: 14px; }
+.savelist[hidden] { display: none; }
+.savelist .btn { justify-content: flex-start; text-align: left; min-height: 44px; }
+.savelist .copied { margin: 0; min-height: 1em; font-size: 14px; color: var(--muted); }
+@media (max-width: 700px) {
+  .savewrap { display: block; }
+  #print, #printws, #wa, #pdfrow { display: none !important; }
+  #savewrap { order: 2; }
+  #savewrap > .btn { width: 100%; }
+}
+
+/* ---------- Home: Book of the week, play strip, welcome, install ---------- */
+.botw { margin: 14px 0 6px; padding: 14px; border: 3px solid var(--ink); border-radius: 18px; background: #fff3d6; display: grid; grid-template-columns: 150px 1fr; gap: 6px 16px; align-items: center; }
+.botw[hidden], .playstrip[hidden], .installrow[hidden], #welcome[hidden] { display: none; }
+.botw .bthumb { grid-row: 1 / span 2; width: 150px; aspect-ratio: 1 / 1; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; }
+.botw .bthumb svg { width: 100%; height: 100%; display: block; }
+.botw .blab { margin: 0; font-size: 15px; font-weight: 700; color: #bd4b2c; }
+.botw .bdates { font-weight: 600; color: var(--muted); }
+.botw .btitle { margin: 2px 0 0; font-size: 26px; line-height: 1.2; }
+.botw .bsub { margin: 4px 0 0; color: var(--muted); font-size: 17px; }
+.botw .bbtns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; align-items: center; }
+.botw .bbtns .btn { text-decoration: none; }
+.botw .bnext { grid-column: 1 / -1; margin: 6px 0 0; font-size: 15px; color: var(--muted); }
+.playstrip { margin: 8px 0 6px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.playstrip b { font-size: 17px; }
+.playstrip .btn { text-decoration: none; }
+#welcome { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
+.installrow { margin: 6px 0 0; }
+.installrow .btn { text-decoration: none; }
+.installrow .iosnote { margin: 6px 0 0; font-weight: 700; }
+.installrow .fine { margin-top: 4px; }
+@media (max-width: 560px) {
+  .botw { grid-template-columns: 108px 1fr; padding: 12px; gap: 4px 12px; }
+  .botw .bthumb { width: 108px; }
+  .botw .btitle { font-size: 21px; }
+  .botw .bbtns { grid-column: 1 / -1; }
+  .botw .bbtns .btn { flex: 1 1 100%; text-align: center; min-height: 44px; }
+}
+.stampsbar .dayline { font-weight: 700; color: #bd4b2c; }
+
+/* ---------- Play and win: this week's challenge ---------- */
+.chal { margin: 0 0 16px; padding: 14px; border: 3px solid var(--ink); border-radius: 18px; background: #fff3d6; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; }
+.chal .gi { font-size: 46px; margin: 0; }
+.chal h2 { margin: 0; font-size: 14px; color: #bd4b2c; }
+.chal .cname2 { margin: 0; font-size: 24px; font-weight: 700; }
+.chal p { margin: 2px 0; }
+.chal .cmeta, .chal .cleft, .chal .cprize { grid-column: 1 / -1; font-size: 16px; }
+.chal .btn { grid-column: 1 / -1; justify-self: start; text-decoration: none; }
+.noscores { text-align: center; }
+.noscores .btn { margin-top: 8px; }
+@media (max-width: 560px) { .chal .btn { justify-self: stretch; text-align: center; min-height: 44px; } }
+
+/* ---------- Class print: only the print area shows ---------- */
+#printarea { display: none; }
+@media print {
+  body.print-class > *:not(#printarea) { display: none !important; }
+  body.print-class #printarea { display: block; }
+  body.print-class .wrap { padding: 0; }
+  #printarea .certificate { break-after: page; page-break-after: always; }
+}
+
+/* ---------- Teacher corner ---------- */
+.sr { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.teachers h1 { margin: 10px 0 6px; }
+.teachers .lead { font-size: 19px; max-width: 760px; margin: 0 0 8px; }
+.tsec { margin: 26px 0; }
+.tsec h2 { margin: 0 0 6px; font-size: 26px; }
+.tsec > p { margin: 0 0 10px; max-width: 760px; }
+.trow { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.teachers label { display: inline-flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.teachers select, .teachers input[type="number"], .teachers input[type="text"], .teachers textarea { font: inherit; font-size: 17px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); min-height: 44px; max-width: 100%; }
+.teachers textarea { width: 100%; max-width: 520px; font-weight: 400; }
+.teachers .btn { text-decoration: none; }
+.plan { width: 100%; border-collapse: collapse; background: #fff; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; font-size: 16px; }
+.plan th, .plan td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.plan thead th { background: var(--ink); color: #fff; }
+.plan td:first-child { font-weight: 700; }
+.plan .pact { white-space: nowrap; }
+.plan .pact .btn { margin: 2px 2px; }
+.tform { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; max-width: 760px; }
+.tform fieldset { border: 2px solid var(--ink); border-radius: 12px; padding: 8px 14px 10px; margin: 0; }
+.tform legend { font-weight: 700; padding: 0 6px; }
+.tform .rad { display: flex; flex-direction: row; align-items: center; gap: 8px; font-weight: 400; min-height: 44px; }
+.tform .rad input { width: 22px; height: 22px; }
+.tform h3 { margin: 6px 0 0; }
+.setall { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lrows { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.lrow { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 6px 8px; border: 2px solid var(--line); border-radius: 12px; background: #fff; }
+.lrow.empty { border-color: #c62828; background: #fff0f0; }
+.lrow .ln { font-weight: 700; color: var(--muted); text-align: right; }
+.lrow .gpick { display: inline-flex; gap: 6px; }
+.lrow .gb { font: inherit; font-size: 15px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 2px; min-height: 44px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; }
+.lrow .gb[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.lrow .gface { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: #fff3d6; display: inline-block; flex: none; }
+.lrow .gface svg { width: 36px !important; height: 36px !important; display: block; }
+.lrow .dupnote { grid-column: 2 / -1; color: #9b2c2c; font-weight: 700; font-size: 14px; }
+.lrow .dupnote:empty { display: none; }
+.total { font-weight: 700; margin: 0; }
+.warnbox { padding: 10px 14px; border: 2px solid #c62828; border-radius: 12px; background: #fff0f0; }
+.warnbox[hidden] { display: none; }
+.warnbox p { margin: 0 0 8px; font-weight: 700; }
+@media (max-width: 700px) {
+  .plan, .plan tbody, .plan tr, .plan td { display: block; width: 100%; }
+  .plan thead { position: absolute; left: -9999px; }
+  .plan { border: 0; background: none; }
+  .plan tr { margin: 0 0 12px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; }
+  .plan td { border: 0; padding: 4px 0; }
+  .plan td[data-label]::before { content: attr(data-label) ": "; font-weight: 700; color: var(--muted); }
+  .plan .pact .btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .lrow { grid-template-columns: 24px minmax(0, 1fr); }
+  .lrow .gpick { grid-column: 2; }
+  .lrow .dupnote { grid-column: 2; }
+  .teachers .btn.big { width: 100%; }
+}

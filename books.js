@@ -16,6 +16,17 @@ window.SITE = {
      minViews hides the number until it reaches this real count (0 shows it from the first visit). */
   minViews: 0,
   viewsLabel: { en: "All-time views", hi: "कुल बार देखा गया", mr: "एकूण वेळा पाहिले" },
+  /* THE WEEKLY SETTING (Book of the week on the home page, and the weekly challenge on the Play page).
+     To plan a week, add one line: from = the Monday the week starts (YYYY-MM-DD), book = a book slug, game = one of
+     quiz-sprint, need-or-want, right-change, best-buy, scam-or-safe, coin-count.
+     Weeks run Monday 00:00 to Sunday 23:59 in Indian time (the same week the leaderboards use).
+     If a week has no line, or the book or game is not valid, the site picks one by itself, one new book and one new game each week, so nothing ever looks stale. */
+  weekly: [
+    { from: "2026-12-14", book: "phone-scams", game: "scam-or-safe" }
+  ],
+  /* Optional "Coming next" line under Book of the week. Leave date and title empty to show nothing.
+     date is the release date as YYYY-MM-DD. It is shown next to the title, and the line hides itself the day after that date. */
+  next: { date: "", title: { en: "", hi: "", mr: "" } },
   /* Feedback form (Google Form). One address per language; to use a separate Hindi or Marathi form, replace that language's address. Leave "" to hide the link. */
   feedback: {
     en: "https://docs.google.com/forms/d/e/1FAIpQLSftatxNfoHQwYj419RbmxfDWaelmFQOGcQBzRYws-Ga6kFoUw/viewform",
@@ -33,7 +44,7 @@ window.UI = {
     heroNote: "Saved on this phone only. Every book will use it. You can change it any time.",
     close: "Close",
     introBtn: "\u25B6\uFE0E Watch intro",
-    introAria: "Watch the 46 second video about Sikka Stories",
+    introAria: "Watch intro: a 46 second video about Sikka Stories",
     introTitle: "What is Sikka Stories?",
     introData: "Uses about 4 MB of data. It plays only when you press play.",
     introFail: "The video could not load. Please check your internet and try again.",
@@ -123,7 +134,7 @@ window.UI = {
     heroNote: "सिर्फ़ इसी फ़ोन में सहेजा जाएगा। हर किताब यही नाम इस्तेमाल करेगी। जब चाहो बदल सकते हो।",
     close: "बंद करें",
     introBtn: "\u25B6\uFE0E परिचय देखें",
-    introAria: "सिक्का स्टोरीज़ के बारे में 46 सेकंड का वीडियो देखें",
+    introAria: "परिचय देखें: सिक्का स्टोरीज़ के बारे में 46 सेकंड का वीडियो", // CHECK
     introTitle: "सिक्का स्टोरीज़ क्या है?",
     introData: "लगभग 4 MB डेटा लगेगा। वीडियो तभी चलेगा जब आप प्ले दबाएँगे।",
     introFail: "वीडियो नहीं चल पाया। कृपया इंटरनेट जाँचकर दोबारा कोशिश करें।",
@@ -213,7 +224,7 @@ window.UI = {
     heroNote: "फक्त याच फोनमध्ये जतन होईल. प्रत्येक पुस्तक हेच नाव वापरेल. हवं तेव्हा बदलता येईल.",
     close: "बंद करा",
     introBtn: "\u25B6\uFE0E परिचय पाहा",
-    introAria: "सिक्का स्टोरीज बद्दलचा 46 सेकंदांचा व्हिडिओ पाहा",
+    introAria: "परिचय पाहा: सिक्का स्टोरीज बद्दलचा 46 सेकंदांचा व्हिडिओ", // CHECK
     introTitle: "सिक्का स्टोरीज म्हणजे काय?",
     introData: "सुमारे 4 MB डेटा लागेल. तुम्ही प्ले दाबल्यावरच व्हिडिओ सुरू होईल.",
     introFail: "व्हिडिओ सुरू झाला नाही. कृपया इंटरनेट तपासून पुन्हा प्रयत्न करा.",
@@ -380,7 +391,7 @@ window.BOOKS = [
           "bank": [
             "barter",
             "money",
-            "Prices",
+            "prices",
             "later",
             "swap",
             "value"
@@ -396,7 +407,7 @@ window.BOOKS = [
             ],
             [
               "@@ show how much something is worth in money.",
-              "Prices"
+              "prices"
             ],
             [
               "Money can be kept and used @@.",
@@ -2432,7 +2443,7 @@ window.BOOKS = [
             "unit",
             "kilogram",
             "compare",
-            "Bigger",
+            "bigger",
             "spoils",
             "tag"
           ],
@@ -2451,7 +2462,7 @@ window.BOOKS = [
             ],
             [
               "@@ is not always cheaper.",
-              "Bigger"
+              "bigger"
             ],
             [
               "A big pack is a waste if the food @@ before you finish it.",
